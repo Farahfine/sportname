@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StrideX Pulse — حذاء رياضي تفاعلي</title>
+  <style>
+    :root{
+      --bg1:#070716;
+      --bg2:#101043;
+      --primary:#00f5ff;
+      --secondary:#ff2bd6;
+      --accent:#a8ff00;
+      --shoe:#16e0ff;
+      --shoe2:#745cff;
+      --text:#f8fbff;
+      --muted:#b9c0d9;
+      --glass:rgba(255,255,255,.10);
+      --border:rgba(255,255,255,.18);
+      --shadow:0 30px 90px rgba(0,0,0,.45);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      min-height:100vh;
+      font-family:"Tahoma","Arial",sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0,245,255,.22), transparent 25%),
+        radial-gradient(circle at 85% 30%, rgba(255,43,214,.24), transparent 27%),
+        radial-gradient(circle at 55% 85%, rgba(168,255,0,.13), transparent 25%),
+        linear-gradient(135deg,var(--bg1),var(--bg2));
+      overflow-x:hidden;
+    }
+
+    .noise{
+      position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.06;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .blob{position:fixed;border-radius:50%;filter:blur(24px);opacity:.48;z-index:-1;animation:float 8s ease-in-out infinite alternate}
+    .blob.one{width:260px;height:260px;background:var(--primary);top:80px;left:-70px}
+    .blob.two{width:330px;height:330px;background:var(--secondary);bottom:-90px;right:-100px;animation-delay:1.5s}
+    .blob.three{width:180px;height:180px;background:var(--accent);top:55%;left:46%;animation-delay:2.5s}
+    @keyframes float{to{transform:translate(30px,-45px) scale(1.08)}}
+
+    .particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+    .particle{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--primary);opacity:.8;animation:rise linear infinite;box-shadow:0 0 18px currentColor}
+    @keyframes rise{from{transform:translateY(110vh) scale(.4);opacity:0}20%{opacity:.8}to{transform:translateY(-15vh) scale(1.2);opacity:0}}
+
+    header{
+      position:sticky;top:0;z-index:20;
+      display:flex;align-items:center;justify-content:space-between;gap:20px;
+      padding:20px 7vw;
+      backdrop-filter:blur(18px);
+      background:linear-gradient(to bottom,rgba(7,7,22,.78),rgba(7,7,22,.25));
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.25rem;letter-spacing:.5px}
+    .logo-mark{width:42px;height:42px;border-radius:15px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:grid;place-items:center;box-shadow:0 0 35px rgba(0,245,255,.35);animation:pulse 1.9s infinite}
+    @keyframes pulse{50%{transform:scale(1.07);box-shadow:0 0 45px rgba(255,43,214,.45)}}
+    nav{display:flex;gap:22px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;font-weight:700;transition:.3s}
+    nav a:hover{color:white;text-shadow:0 0 12px var(--primary)}
+    .mini-cart{border:1px solid var(--border);background:var(--glass);color:white;border-radius:999px;padding:11px 16px;font-weight:800;cursor:pointer;transition:.3s;position:relative}
+    .mini-cart:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,245,255,.2)}
+    .cart-count{position:absolute;top:-9px;left:-7px;background:var(--secondary);width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-size:.78rem;box-shadow:0 0 18px var(--secondary)}
+
+    main{position:relative;z-index:1}
+    .hero{min-height:calc(100vh - 82px);display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:45px;padding:52px 7vw 80px}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--accent);font-weight:900;background:rgba(168,255,0,.08);border:1px solid rgba(168,255,0,.25);padding:10px 16px;border-radius:999px;margin-bottom:20px}
+    .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px var(--accent);animation:blink 1s infinite alternate}
+    @keyframes blink{to{opacity:.3;transform:scale(1.5)}}
+    h1{font-size:clamp(2.7rem,7vw,6.8rem);line-height:.94;margin-bottom:20px;font-weight:1000}
+    .gradient-text{background:linear-gradient(90deg,#fff,var(--primary),var(--secondary),#fff);background-size:240%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+    @keyframes shine{to{background-position:240%}}
+    .lead{font-size:1.18rem;line-height:1.9;color:var(--muted);max-width:700px;margin-bottom:30px}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:32px}
+    .btn{border:0;border-radius:18px;padding:16px 23px;font-weight:900;cursor:pointer;color:#07101d;transition:.28s;font-size:1rem;position:relative;overflow:hidden}
+    .btn::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(120%);transition:.5s}
+    .btn:hover::before{transform:translateX(-120%)}
+    .btn-primary{background:linear-gradient(135deg,var(--primary),var(--accent));box-shadow:0 18px 45px rgba(0,245,255,.25)}
+    .btn-secondary{background:rgba(255,255,255,.09);color:white;border:1px solid var(--border)}
+    .btn:hover{transform:translateY(-5px) scale(1.02)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;max-width:620px}
+    .stat{padding:17px;border-radius:22px;background:var(--glass);border:1px solid var(--border);backdrop-filter:blur(16px);box-shadow:0 14px 35px rgba(0,0,0,.18)}
+    .stat b{font-size:1.45rem;color:white;display:block}.stat span{color:var(--muted);font-size:.9rem}
+
+    .product-stage{perspective:1000px;min-height:570px;display:grid;place-items:center;position:relative}
+    .glow-ring{position:absolute;width:min(72vw,560px);height:min(72vw,560px);border-radius:50%;border:2px solid rgba(255,255,255,.11);background:radial-gradient(circle,rgba(0,245,255,.14),transparent 62%);animation:spin 13s linear infinite}
+    .glow-ring::before,.glow-ring::after{content:"";position:absolute;inset:34px;border-radius:50%;border:1px dashed rgba(255,255,255,.18)}
+    .glow-ring::after{inset:80px;border-color:rgba(168,255,0,.25);animation:spin 8s linear reverse infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .shoe-card{width:min(92vw,540px);height:390px;border-radius:42px;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border:1px solid var(--border);backdrop-filter:blur(18px);box-shadow:var(--shadow);position:relative;transform-style:preserve-3d;transition:transform .15s ease;display:grid;place-items:center;overflow:hidden}
+    .shoe-card::before{content:"";position:absolute;width:700px;height:130px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:rotate(-25deg) translateY(-80px);animation:sweep 4.4s ease-in-out infinite}
+    @keyframes sweep{50%{transform:rotate(-25deg) translateY(170px)}}
+    .shoe-shadow{position:absolute;bottom:62px;width:340px;height:42px;background:radial-gradient(ellipse,rgba(0,0,0,.45),transparent 70%);filter:blur(8px);transform:translateZ(25px)}
+    .shoe{width:440px;max-width:86%;transform:translateZ(90px) rotate(-12deg);filter:drop-shadow(0 35px 30px rgba(0,0,0,.45));animation:shoeFloat 3s ease-in-out infinite;transition:.45s}
+    @keyframes shoeFloat{50%{transform:translateZ(90px) translateY(-18px) rotate(-9deg)}}
+    .price-tag{position:absolute;top:26px;right:24px;background:linear-gradient(135deg,var(--secondary),#ff8ef0);padding:14px 18px;border-radius:20px;font-weight:1000;box-shadow:0 14px 35px rgba(255,43,214,.35);transform:translateZ(120px)}
+    .speed-tag{position:absolute;left:25px;bottom:28px;background:rgba(0,245,255,.15);border:1px solid rgba(0,245,255,.35);color:#cfffff;padding:12px 16px;border-radius:999px;font-weight:900;transform:translateZ(110px)}
+
+    .svg-shoe .main{fill:url(#shoeGrad)}
+    .svg-shoe .sole{fill:#f8fbff}
+    .svg-shoe .dark{fill:#111629}
+    .svg-shoe .lace{stroke:#ffffff;stroke-width:8;stroke-linecap:round;opacity:.92}
+    .svg-shoe .accent{fill:var(--accent)}
+
+    section{padding:75px 7vw;position:relative;z-index:1}
+    .section-title{text-align:center;font-size:clamp(2rem,4vw,3.4rem);margin-bottom:14px}.section-sub{text-align:center;color:var(--muted);max-width:720px;margin:0 auto 42px;line-height:1.8}
+    .customizer{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+    .panel{background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.05));border:1px solid var(--border);border-radius:32px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.22);backdrop-filter:blur(18px)}
+    .panel h3{font-size:1.5rem;margin-bottom:18px}.option-row{margin:22px 0}.option-row label{display:block;color:var(--muted);margin-bottom:12px;font-weight:800}
+    .colors{display:flex;gap:12px;flex-wrap:wrap}.color{width:48px;height:48px;border-radius:16px;border:3px solid rgba(255,255,255,.28);cursor:pointer;transition:.25s;position:relative}.color.active{transform:translateY(-6px) scale(1.08);border-color:white;box-shadow:0 0 30px currentColor}.color::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-weight:900;opacity:0}.color.active::after{opacity:1}
+    .sizes{display:flex;gap:10px;flex-wrap:wrap}.size{min-width:52px;padding:13px;border-radius:15px;background:rgba(255,255,255,.08);border:1px solid var(--border);color:white;font-weight:900;cursor:pointer;transition:.25s}.size.active,.size:hover{background:white;color:#101043;transform:translateY(-4px)}
+    .range{width:100%;accent-color:var(--primary)}
+    .summary{display:grid;gap:14px}.summary-item{display:flex;justify-content:space-between;gap:18px;padding:16px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:var(--muted)}.summary-item b{color:white}
+
+    .features{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.feature{padding:25px;border-radius:28px;background:var(--glass);border:1px solid var(--border);transition:.35s;position:relative;overflow:hidden}.feature::before{content:"";position:absolute;inset:auto -40px -45px auto;width:110px;height:110px;background:var(--primary);filter:blur(45px);opacity:.25}.feature:hover{transform:translateY(-12px);background:rgba(255,255,255,.15)}.feature .icon{font-size:2.2rem;margin-bottom:14px}.feature h3{margin-bottom:10px}.feature p{color:var(--muted);line-height:1.65;font-size:.95rem}
+
+    .gallery{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.gallery-card{min-height:260px;border-radius:32px;background:linear-gradient(135deg,rgba(0,245,255,.15),rgba(255,43,214,.13));border:1px solid var(--border);padding:25px;position:relative;overflow:hidden}.gallery-card.big{min-height:410px}.gallery-card::after{content:"";position:absolute;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.1);bottom:-75px;left:-45px}.gallery-card h3{font-size:1.7rem;margin-bottom:10px}.gallery-card p{color:var(--muted);line-height:1.8}.mini-shoe{position:absolute;bottom:18px;left:10px;width:240px;transform:rotate(-18deg);filter:drop-shadow(0 25px 25px rgba(0,0,0,.38));animation:shoeFloat2 3.4s ease-in-out infinite}.gallery-card.big .mini-shoe{width:360px}.gallery-side{display:grid;gap:18px}@keyframes shoeFloat2{50%{transform:rotate(-12deg) translateY(-14px)}}
+
+    .cta{margin:55px 7vw 80px;padding:42px;border-radius:38px;background:linear-gradient(135deg,rgba(0,245,255,.18),rgba(255,43,214,.18));border:1px solid var(--border);text-align:center;box-shadow:var(--shadow);position:relative;overflow:hidden}.cta h2{font-size:clamp(2rem,4vw,4rem);margin-bottom:14px}.cta p{color:var(--muted);margin-bottom:22px;line-height:1.8}.cta::before{content:"";position:absolute;inset:-2px;background:linear-gradient(90deg,transparent,var(--primary),transparent,var(--secondary),transparent);opacity:.18;animation:shine 5s linear infinite;z-index:-1}
+
+    .toast{position:fixed;bottom:26px;right:26px;z-index:40;background:rgba(14,18,40,.86);border:1px solid var(--border);backdrop-filter:blur(18px);padding:18px 20px;border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.35);transform:translateY(110px);opacity:0;transition:.35s}.toast.show{transform:translateY(0);opacity:1}
+    .reveal{opacity:0;transform:translateY(35px);transition:1s}.reveal.visible{opacity:1;transform:translateY(0)}
+
+    footer{padding:35px 7vw;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08)}
+
+    @media (max-width:980px){.hero,.customizer,.gallery{grid-template-columns:1fr}.features{grid-template-columns:repeat(2,1fr)}.product-stage{min-height:500px}nav{display:none}.stats{grid-template-columns:1fr 1fr}.gallery-card.big .mini-shoe{width:280px}}
+    @media (max-width:560px){header{padding:16px 5vw}.hero,section{padding-left:5vw;padding-right:5vw}.features,.stats{grid-template-columns:1fr}.shoe-card{height:330px;border-radius:30px}.price-tag{top:18px;right:18px}.speed-tag{left:15px;bottom:18px}.mini-shoe{width:190px}.cta{margin-left:5vw;margin-right:5vw;padding:30px 18px}}
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="blob one"></div><div class="blob two"></div><div class="blob three"></div>
+  <div class="particles" id="particles"></div>
+
+  <header>
+    <div class="logo"><span class="logo-mark">⚡</span><span>StrideX Pulse</span></div>
+    <nav>
+      <a href="#custom">خصّص حذاءك</a>
+      <a href="#features">المزايا</a>
+      <a href="#gallery">التجربة</a>
+    </nav>
+    <button class="mini-cart" id="cartBtn">السلة <span class="cart-count" id="cartCount">0</span></button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> إصدار 2026 — سرعة أخف، طاقة أعلى</div>
+        <h1>حذاء رياضي <span class="gradient-text">ينبض بالحركة</span></h1>
+        <p class="lead">StrideX Pulse مصمم للعدّائين وصنّاع الإيقاع: نعل مرن، تهوية ذكية، وخفة تمنحك إحساس الانطلاق من أول خطوة. حرّك المؤشر فوق الحذاء وشاهد التأثير ثلاثي الأبعاد.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="document.querySelector('#custom').scrollIntoView()">ابدأ التخصيص</button>
+          <button class="btn btn-secondary" id="tryAnimation">شغّل دفعة الطاقة</button>
+        </div>
+        <div class="stats reveal">
+          <div class="stat"><b>38%</b><span>ارتداد طاقة أعلى</span></div>
+          <div class="stat"><b>220g</b><span>وزن فائق الخفة</span></div>
+          <div class="stat"><b>360°</b><span>تهوية محيطية</span></div>
+        </div>
+      </div>
+
+      <div class="product-stage">
+        <div class="glow-ring"></div>
+        <div class="shoe-card" id="shoeCard">
+          <div class="price-tag" id="priceTag">129 د.أ</div>
+          <div class="shoe-shadow"></div>
+          <div class="speed-tag">Turbo Foam</div>
+          <svg class="shoe svg-shoe" id="shoeSvg" viewBox="0 0 820 420" xmlns="http://www.w3.org/2000/svg" aria-label="حذاء رياضي">
+            <defs>
+              <linearGradient id="shoeGrad" x1="0" x2="1" y1="0" y2="1">
+                <stop id="grad1" offset="0%" stop-color="#16e0ff"/>
+                <stop id="grad2" offset="100%" stop-color="#745cff"/>
+              </linearGradient>
+            </defs>
+            <path class="main" d="M126 247c58-15 112-64 151-118 26-36 47-56 85-42 42 15 83 64 137 86 69 28 144 21 190 46 44 24 74 66 58 101-18 40-83 45-151 38-112-12-201-7-299 17-75 19-175 12-217-24-40-34-18-87 46-104z"/>
+            <path class="dark" d="M285 147c35-44 59-54 85-35 29 22 56 60 105 82-80 13-145 10-222-9 9-13 19-26 32-38z" opacity=".85"/>
+            <path class="sole" d="M70 306c57 28 160 32 246 14 104-22 219-32 344-13 43 7 80-2 94-21 18 26 12 56-20 72-42 22-130 19-220 9-84-9-159 5-243 24-82 18-180 12-222-24-20-17-15-45 21-61z"/>
+            <path class="dark" d="M103 326c68 20 138 20 210 4 99-23 214-33 346-15 35 5 63 1 82-9-3 19-17 34-42 41-43 13-112 8-184 1-84-9-160 6-243 24-73 16-154 12-196-12-22-13-19-26 27-34z" opacity=".18"/>
+            <path class="accent" d="M580 221c45 6 86 12 113 28 15 9 26 21 30 34-48-9-90-15-147-20-26-2-34-37 4-42z"/>
+            <path class="dark" d="M151 250c45-14 82-43 114-82 18 45 11 89-34 116-36 21-78 17-112 8 2-17 12-34 32-42z" opacity=".28"/>
+            <path class="lace" d="M315 164 L428 192"/>
+            <path class="lace" d="M288 194 L406 218"/>
+            <path class="lace" d="M258 222 L378 241"/>
+            <circle cx="214" cy="278" r="17" fill="#fff" opacity=".72"/>
+            <circle cx="660" cy="300" r="14" fill="#101043" opacity=".4"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="customizer reveal" id="custom">
+      <h2 class="section-title">خصّص StrideX كما تريد</h2>
+      <p class="section-sub">اختر اللون والمقاس ومستوى الارتداد، وسيتم تحديث العرض والسعر مباشرة بشكل ديناميكي.</p>
+      <div class="customizer">
+        <div class="panel">
+          <h3>لوحة التحكم</h3>
+          <div class="option-row">
+            <label>لون الطاقة</label>
+            <div class="colors" id="colors">
+              <button class="color active" data-name="أزرق نيون" data-c1="#16e0ff" data-c2="#745cff" style="background:linear-gradient(135deg,#16e0ff,#745cff);color:#16e0ff"></button>
+              <button class="color" data-name="وردي كهربائي" data-c1="#ff2bd6" data-c2="#ff8a00" style="background:linear-gradient(135deg,#ff2bd6,#ff8a00);color:#ff2bd6"></button>
+              <button class="color" data-name="أخضر لايم" data-c1="#a8ff00" data-c2="#00ff9d" style="background:linear-gradient(135deg,#a8ff00,#00ff9d);color:#a8ff00"></button>
+              <button class="color" data-name="بنفسجي ليلي" data-c1="#8f5cff" data-c2="#2bffea" style="background:linear-gradient(135deg,#8f5cff,#2bffea);color:#8f5cff"></button>
+            </div>
+          </div>
+          <div class="option-row">
+            <label>المقاس</label>
+            <div class="sizes" id="sizes">
+              <button class="size">40</button><button class="size active">41</button><button class="size">42</button><button class="size">43</button><button class="size">44</button><button class="size">45</button>
+            </div>
+          </div>
+          <div class="option-row">
+            <label>مستوى الارتداد: <span id="bounceValue">70</span>%</label>
+            <input class="range" type="range" id="bounce" min="40" max="100" value="70" />
+          </div>
+          <button class="btn btn-primary" id="addToCart">أضف للسلة الآن</button>
+        </div>
+        <div class="panel">
+          <h3>ملخص المنتج</h3>
+          <div class="summary">
+            <div class="summary-item"><span>الموديل</span><b>StrideX Pulse Pro</b></div>
+            <div class="summary-item"><span>اللون</span><b id="chosenColor">أزرق نيون</b></div>
+            <div class="summary-item"><span>المقاس</span><b id="chosenSize">41</b></div>
+            <div class="summary-item"><span>الارتداد</span><b id="chosenBounce">70%</b></div>
+            <div class="summary-item"><span>السعر النهائي</span><b id="finalPrice">129 د.أ</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="reveal">
+      <h2 class="section-title">عناصر بصرية ومزايا حيوية</h2>
+      <p class="section-sub">واجهة تفاعلية مع جسيمات متحركة، توهج نيون، وتأثيرات ظهور أثناء التمرير.</p>
+      <div class="features">
+        <div class="feature"><div class="icon">🪶</div><h3>خفيف جداً</h3><p>هيكل شبكي متين يوازن بين الثبات وخفة الحركة في الجري اليومي.</p></div>
+        <div class="feature"><div class="icon">🌬️</div><h3>تهوية ذكية</h3><p>قنوات هواء محيطية تقلل الحرارة وتمنح القدم شعوراً منعشاً.</p></div>
+        <div class="feature"><div class="icon">⚡</div><h3>ارتداد فوري</h3><p>نعل Turbo Foam يمتص الصدمات ويعيد الطاقة في كل خطوة.</p></div>
+        <div class="feature"><div class="icon">🎯</div><h3>ثبات ممتاز</h3><p>قبضة متعددة الاتجاهات مناسبة للركض والتمارين السريعة.</p></div>
+      </div>
+    </section>
+
+    <section id="gallery" class="reveal">
+      <h2 class="section-title">تجربة المنتج</h2>
+      <p class="section-sub">بطاقات عرض ديناميكية تضيف إحساساً تسويقياً جذاباً لصفحة المنتج.</p>
+      <div class="gallery">
+        <div class="gallery-card big">
+          <h3>مصمم للانطلاق</h3>
+          <p>توهج بصري، حركة مستمرة، وشكل رياضي يمنح الزائر تجربة غامرة.</p>
+          <svg class="mini-shoe svg-shoe" viewBox="0 0 820 420"><use href="#shoeSymbol"/></svg>
+        </div>
+        <div class="gallery-side">
+          <div class="gallery-card"><h3>GripMax</h3><p>نعل سفلي بخطوط تماس قوية للأداء اليومي.</p></div>
+          <div class="gallery-card"><h3>AirWeave</h3><p>خيوط علوية تسمح بتدفق الهواء مع مظهر نيون جذاب.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <div style="height:0;overflow:hidden">
+      <svg xmlns="http://www.w3.org/2000/svg">
+        <symbol id="shoeSymbol" viewBox="0 0 820 420">
+          <defs><linearGradient id="shoeGradMini" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stop-color="var(--shoe)"/><stop offset="100%" stop-color="var(--shoe2)"/></linearGradient></defs>
+          <path fill="url(#shoeGradMini)" d="M126 247c58-15 112-64 151-118 26-36 47-56 85-42 42 15 83 64 137 86 69 28 144 21 190 46 44 24 74 66 58 101-18 40-83 45-151 38-112-12-201-7-299 17-75 19-175 12-217-24-40-34-18-87 46-104z"/>
+          <path fill="#111629" d="M285 147c35-44 59-54 85-35 29 22 56 60 105 82-80 13-145 10-222-9 9-13 19-26 32-38z" opacity=".85"/>
+          <path fill="#f8fbff" d="M70 306c57 28 160 32 246 14 104-22 219-32 344-13 43 7 80-2 94-21 18 26 12 56-20 72-42 22-130 19-220 9-84-9-159 5-243 24-82 18-180 12-222-24-20-17-15-45 21-61z"/>
+          <path fill="var(--accent)" d="M580 221c45 6 86 12 113 28 15 9 26 21 30 34-48-9-90-15-147-20-26-2-34-37 4-42z"/>
+          <path stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".9" d="M315 164 L428 192M288 194 L406 218M258 222 L378 241"/>
+        </symbol>
+      </svg>
+    </div>
+
+    <div class="cta reveal">
+      <h2>جاهز لخطوتك الأسرع؟</h2>
+      <p>اضغط على الزر وأضف الحذاء لسلتك. هذه الصفحة جاهزة للعرض كتجربة منتج تفاعلية.</p>
+      <button class="btn btn-primary" id="ctaAdd">اشترِ StrideX Pulse</button>
+    </div>
+  </main>
+
+  <footer>
+    <span>© 2026 StrideX Pulse</span>
+    <span>موقع تفاعلي ديناميكي بتأثيرات أنيميشن وحيوية</span>
+  </footer>
+
+  <div class="toast" id="toast">✅ تمت إضافة StrideX Pulse إلى السلة!</div>
+
+  <script>
+    const particles = document.getElementById('particles');
+    for(let i=0;i<46;i++){
+      const p=document.createElement('span');
+      p.className='particle';
+      p.style.left=Math.random()*100+'%';
+      p.style.animationDuration=(5+Math.random()*9)+'s';
+      p.style.animationDelay=(-Math.random()*10)+'s';
+      p.style.width=p.style.height=(4+Math.random()*8)+'px';
+      p.style.background=['#00f5ff','#ff2bd6','#a8ff00','#ffffff'][Math.floor(Math.random()*4)];
+      particles.appendChild(p);
+    }
+
+    const card=document.getElementById('shoeCard');
+    const shoe=document.getElementById('shoeSvg');
+    card.addEventListener('mousemove', e=>{
+      const r=card.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width-.5;
+      const y=(e.clientY-r.top)/r.height-.5;
+      card.style.transform=`rotateY(${x*-18}deg) rotateX(${y*14}deg)`;
+    });
+    card.addEventListener('mouseleave',()=> card.style.transform='rotateY(0deg) rotateX(0deg)');
+
+    const grad1=document.getElementById('grad1'), grad2=document.getElementById('grad2');
+    const chosenColor=document.getElementById('chosenColor');
+    const priceTag=document.getElementById('priceTag');
+    const finalPrice=document.getElementById('finalPrice');
+    document.querySelectorAll('.color').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.color').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const c1=btn.dataset.c1, c2=btn.dataset.c2;
+        grad1.setAttribute('stop-color',c1); grad2.setAttribute('stop-color',c2);
+        document.documentElement.style.setProperty('--shoe', c1);
+        document.documentElement.style.setProperty('--shoe2', c2);
+        document.documentElement.style.setProperty('--primary', c1);
+        document.documentElement.style.setProperty('--secondary', c2);
+        chosenColor.textContent=btn.dataset.name;
+        shoe.style.transform='translateZ(90px) rotate(-6deg) scale(1.08)';
+        setTimeout(()=>shoe.style.transform='',360);
+      })
+    });
+
+    document.querySelectorAll('.size').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        document.querySelectorAll('.size').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('chosenSize').textContent=btn.textContent;
+        card.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:360});
+      })
+    });
+
+    const bounce=document.getElementById('bounce');
+    bounce.addEventListener('input',()=>{
+      const val=+bounce.value;
+      document.getElementById('bounceValue').textContent=val;
+      document.getElementById('chosenBounce').textContent=val+'%';
+      const price=109 + Math.round(val/5);
+      priceTag.textContent=price+' د.أ';
+      finalPrice.textContent=price+' د.أ';
+      shoe.style.animationDuration=(4 - val/35)+'s';
+    });
+
+    let count=0;
+    const toast=document.getElementById('toast'), cartCount=document.getElementById('cartCount');
+    function addCart(){
+      count++; cartCount.textContent=count;
+      toast.classList.add('show');
+      cartCount.animate([{transform:'scale(1)'},{transform:'scale(1.45)'},{transform:'scale(1)'}],{duration:450});
+      setTimeout(()=>toast.classList.remove('show'),2200);
+    }
+    document.getElementById('addToCart').addEventListener('click',addCart);
+    document.getElementById('ctaAdd').addEventListener('click',addCart);
+    document.getElementById('cartBtn').addEventListener('click',()=>{
+      toast.textContent=count?`🛒 لديك ${count} منتج في السلة`:'🛒 السلة فارغة حالياً';
+      toast.classList.add('show'); setTimeout(()=>{toast.classList.remove('show');toast.textContent='✅ تمت إضافة StrideX Pulse إلى السلة!';},2100);
+    });
+
+    document.getElementById('tryAnimation').addEventListener('click',()=>{
+      card.animate([
+        {filter:'hue-rotate(0deg) brightness(1)', transform:'scale(1)'},
+        {filter:'hue-rotate(100deg) brightness(1.35)', transform:'scale(1.06) rotateZ(-2deg)'},
+        {filter:'hue-rotate(0deg) brightness(1)', transform:'scale(1)'}
+      ],{duration:900,easing:'cubic-bezier(.2,.8,.2,1)'});
+      for(let i=0;i<16;i++){
+        const spark=document.createElement('span');
+        spark.className='particle';
+        spark.style.left=(45+Math.random()*20)+'%';
+        spark.style.top=(35+Math.random()*25)+'%';
+        spark.style.animationDuration=(.8+Math.random())+'s';
+        spark.style.background=['#00f5ff','#ff2bd6','#a8ff00'][i%3];
+        particles.appendChild(spark);
+        setTimeout(()=>spark.remove(),1500);
+      }
+    });
+
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{if(entry.isIntersecting) entry.target.classList.add('visible')})
+    },{threshold:.15});
+    document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+  </script>
+</body>
+</html>
